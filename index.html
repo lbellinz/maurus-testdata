@@ -1,105 +1,219 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14171a">
 <title>Maurus' Test Data Generator</title>
 <style>
+  @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+  @font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+  @font-face{font-family:"Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+
   :root{
-    --bg:#f6f5f2; --card:#fff; --text:#1d1d1f; --muted:#6b6b70; --line:#e6e4df;
-    --accent:#d52b1e; --accent-d:#b02217; --ok:#1a7f45; --chip:#f0eeea;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#141416; --card:#1e1e21; --text:#f2f2f3; --muted:#9a9aa0; --line:#303034; --chip:#2a2a2e; --ok:#4cc27f; }
+    --asphalt:#14171a; --panel:#1d2125; --bezel:#2c3238; --bezel-hi:#3a424a;
+    --lamp:#f3e3bd;        /* warm instrument-backlight white */
+    --dim:#8c8776;         /* unlit markings */
+    --needle:#ff4b2b; --redzone:#d9261c; --ok:#47d37c; --amber:#f2a93b;
+    --paper:#e4e8df; --paper-2:#d5dbd0; --ink:#1c2a2e; --ink-soft:#4d5b5e; --stamp:#b3261e;
+    --cond:"Barlow Condensed","Arial Narrow",sans-serif;
+    --sans:"Barlow",system-ui,sans-serif;
+    --mono:"Plex Mono",ui-monospace,Consolas,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
-  header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
-  h1{font-size:26px;margin:0;letter-spacing:-.02em}
-  h1 span{color:var(--accent)}
-  .sub{color:var(--muted);margin:4px 0 22px}
-  select,button{font:inherit}
-  select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
-  .controls label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
-  .switch{display:flex;gap:8px;align-items:center;cursor:pointer;user-select:none;font-weight:600;color:var(--text)!important}
-  .switch input{width:18px;height:18px;accent-color:var(--accent)}
-  .gen{width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;padding:16px;cursor:pointer;transition:transform .05s, background .15s}
-  .gen:hover{background:var(--accent-d)} .gen:active{transform:scale(.99)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:18px;overflow:hidden}
-  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-  .row{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
-  .row:last-child{border-bottom:0}
-  .lbl{color:var(--muted);font-size:14px}
-  .val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;word-break:break-all;cursor:pointer}
-  .cp{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:8px;padding:5px 10px;cursor:pointer;min-width:44px}
-  .cp:hover{border-color:var(--accent)}
-  .cp.done{color:var(--ok);border-color:var(--ok)}
-  .linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0;padding:0}
-  footer{margin-top:28px;color:var(--muted);font-size:14px;text-align:center}
-  footer .joke{font-weight:600;color:var(--text)}
-  .brand{display:flex;align-items:center;gap:12px}
-  #clock{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-  .sign{margin-top:6px}
-  .overlay{position:fixed;inset:0;background:rgba(20,20,22,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+  html{background:var(--asphalt)}
+  body{margin:0;color:var(--lamp);font:400 17px/1.45 var(--sans);
+       background:radial-gradient(1200px 500px at 50% -10%, #20262b 0%, var(--asphalt) 70%) no-repeat, var(--asphalt);min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:22px 18px 56px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+
+  /* ---------- Kopfzeile ---------- */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+  h1{font:600 clamp(34px,6.2vw,58px)/.98 var(--cond);letter-spacing:.005em;margin:0;color:var(--lamp)}
+  .tag{margin:8px 0 0;color:#b4ae99;max-width:34ch}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--bezel);border-radius:999px;padding:3px;gap:2px}
+  .seg button{background:none;border:0;border-radius:999px;padding:4px 11px;font:600 15px var(--cond);color:var(--dim);letter-spacing:.04em}
+  .seg button[aria-pressed="true"]{background:var(--lamp);color:#1b1a14}
+
+  /* ---------- Kombiinstrument ---------- */
+  .cluster{
+    position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:18px;
+    background:var(--panel);border:1px solid var(--bezel);border-radius:34px 34px 22px 22px;
+    padding:26px 28px 20px;box-shadow:inset 0 2px 0 #ffffff0d, inset 0 -18px 40px #0000004d;
+  }
+  .odo{justify-self:start;align-self:center}
+  .odo-digits{display:flex;gap:3px;font:600 40px/1 var(--cond);background:#0c0e10;padding:6px 8px;border-radius:6px;border:1px solid #000;box-shadow:inset 0 0 0 1px #ffffff12}
+  .odo-cell{width:.62em;height:1.15em;overflow:hidden;text-align:center;color:var(--lamp);background:#14171a;border-radius:2px}
+  .odo-cell.lead{color:#4b473c}
+  .odo-strip{display:flex;flex-direction:column;transition:transform .55s cubic-bezier(.3,.1,.2,1)}
+  .odo-strip span{height:1.15em;line-height:1.15em}
+  .odo-label{margin-top:8px;color:var(--dim);font-size:14px}
+
+  .mid{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .start{
+    width:132px;height:132px;border-radius:50%;border:0;background:#0f1113;color:var(--lamp);
+    font:600 26px/1 var(--cond);letter-spacing:.02em;
+    box-shadow:0 0 0 6px #262b30, 0 0 0 8px #070809, 0 0 0 11px var(--amber), 0 0 26px 4px #f2a93b55, inset 0 6px 16px #000;
+    transition:transform .08s, box-shadow .15s;
+  }
+  .start:hover{box-shadow:0 0 0 6px #262b30, 0 0 0 8px #070809, 0 0 0 11px #ffc15d, 0 0 34px 8px #f2a93b77, inset 0 6px 16px #000}
+  .start:active{transform:scale(.965)}
+  .lamps{display:flex;gap:22px}
+  .lamp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+  .lamp svg{width:34px;height:34px}
+  .lamp.off svg{color:#4a4538}
+  .lamp.on{color:#b9d9c3}
+  .lamp.on svg{color:var(--ok);filter:drop-shadow(0 0 7px #47d37caa)}
+
+  .tacho{justify-self:end}
+  #tacho{width:min(100%,250px);height:auto;display:block}
+  #needle{transform-origin:120px 125px;transform:rotate(-135deg)}
+  .t-num{font:600 13px var(--cond);fill:var(--lamp)}
+  .t-red{fill:#ff7566}
+  .t-zero{font:700 38px var(--cond);fill:var(--ok)}
+  .t-cap{font:500 13px var(--sans);fill:var(--dim)}
+  .caption{grid-column:1/-1;text-align:center;margin:6px 0 0;color:#b4ae99;font-size:15px}
+
+  /* ---------- Bedienung ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin:18px 2px 0}
+  .rocker{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font:600 18px var(--cond);color:var(--lamp)}
+  .rocker input{position:absolute;opacity:0;pointer-events:none}
+  .rocker .trk{width:54px;height:28px;border-radius:5px;background:#0f1113;border:1px solid var(--bezel-hi);position:relative;box-shadow:inset 0 2px 6px #000}
+  .rocker .trk::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:22px;border-radius:3px;background:#59616a;transition:transform .15s, background .15s}
+  .rocker input:checked + .trk::after{transform:translateX(26px);background:var(--amber)}
+  .rocker input:focus-visible + .trk{outline:3px solid var(--amber);outline-offset:3px}
+  .gear{display:flex;align-items:center;gap:12px;color:var(--dim)}
+  .gear .seg button{font-size:17px;min-width:44px}
+
+  /* ---------- Dokumente ---------- */
+  .docs{display:grid;grid-template-columns:minmax(0,540px);gap:22px;margin-top:22px;align-items:start}
+  .docs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doc{position:relative;background:var(--paper);color:var(--ink);border-radius:8px;padding:18px 20px 16px;overflow:hidden;
+       box-shadow:0 1px 0 #fff8 inset, 0 14px 30px #0008}
+  .guil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .guil path{fill:none;stroke:#27474a;stroke-width:.6;opacity:.22;vector-effect:non-scaling-stroke}
+  .doc > *:not(.guil){position:relative}
+  .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+  .dh b{font:700 24px var(--cond);letter-spacing:.01em}
+  .dh small{color:var(--ink-soft);font-size:13.5px;margin-left:8px}
+  .linkbtn{border:0;background:none;color:#0b5c64;font:600 15px var(--sans);text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+  .id-main{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:center;margin-bottom:6px}
+  .photo{width:86px;height:104px;border:1.5px solid var(--ink);background:#c3cdc3;display:grid;place-items:center;font:700 38px var(--cond);color:#2d4549;border-radius:3px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+  .f{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l i" "v i";align-items:center;column-gap:8px;
+     width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1c2a2e26;padding:6px 2px 6px;color:var(--ink)}
+  .f:hover{background:#ffffff66}
+  .f .fl{grid-area:l;font-size:13px;color:var(--ink-soft);line-height:1.2}
+  .f .fv{grid-area:v;font:600 19px/1.25 var(--sans);overflow-wrap:anywhere}
+  .f .ci{grid-area:i;width:30px;height:30px;display:grid;place-items:center;border-radius:5px;border:1px solid #1c2a2e40;color:var(--ink-soft)}
+  .f:hover .ci{border-color:var(--ink);color:var(--ink)}
+  .f .ci svg{width:16px;height:16px}
+  .f .i-check{display:none}
+  .f.done .i-copy{display:none} .f.done .i-check{display:block}
+  .f.done .ci{background:#1a7f45;border-color:#1a7f45;color:#fff}
+  .f.wide{grid-column:1/-1}
+  .f.big{border-bottom:0;padding:2px 2px}
+  .f.big .fv{font:700 31px/1.05 var(--cond)}
+  .mrz{margin-top:12px;padding-top:9px;border-top:1.5px dashed #1c2a2e55;font:400 12.6px/1.45 var(--mono);color:#2a3c40;letter-spacing:.02em;overflow:hidden;white-space:nowrap}
+  .stamp{position:absolute!important;bottom:18px;right:20px;transform:rotate(-8deg);border:3px solid var(--stamp);color:var(--stamp);
+         font:700 22px var(--cond);letter-spacing:.06em;padding:1px 10px;border-radius:4px;opacity:.78;pointer-events:none}
+  .bars{margin-top:12px;height:34px;display:block}
+
+  footer{margin-top:34px;color:#a29c88;font-size:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer .linkbtn{color:var(--lamp);text-decoration:none;font-size:17px}
+
+  /* ---------- Dedica, toast, coriandoli ---------- */
+  .overlay{position:fixed;inset:0;background:#0a0b0cd9;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
   .overlay[hidden]{display:none}
-  .gift{background:var(--card);border-radius:20px;max-width:440px;padding:28px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .35s ease-out}
-  .gift h2{font-size:24px;margin:6px 0 10px}
-  .gift p{color:var(--muted);margin:0 0 14px}
-  .gift .by{font-style:italic}
-  .ribbon{font-size:46px}
-  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:12;max-width:90vw;text-align:center}
+  .keytag{position:relative;background:var(--paper);color:var(--ink);border-radius:22px;max-width:430px;padding:62px 28px 26px;box-shadow:0 24px 70px #000c;animation:drop .4s cubic-bezier(.2,.9,.3,1.1);overflow:hidden}
+  .keytag .guil{opacity:1}
+  .keytag > *:not(.guil){position:relative}
+  .keytag::before{content:"";position:absolute;top:18px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--asphalt);box-shadow:inset 0 2px 5px #000, 0 0 0 5px #0000001f;z-index:2}
+  .keytag h2{font:700 38px/1 var(--cond);margin:0 0 12px}
+  .keytag p{margin:0 0 14px;font-size:18px}
+  .keytag .by{font-weight:600}
+  .keytag .go{width:100%;border:0;border-radius:999px;background:var(--ink);color:var(--lamp);font:600 24px var(--cond);padding:12px;letter-spacing:.02em}
+  .keytag .go:hover{background:#0d171a}
+  @keyframes drop{from{transform:translateY(-26px) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--lamp);color:#1b1a14;padding:11px 18px;border-radius:10px;font-weight:600;z-index:12;max-width:90vw;text-align:center}
   .toast[hidden]{display:none}
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
-  @media (max-width:520px){ .row{grid-template-columns:1fr auto} .lbl{grid-column:1/-1;margin-bottom:-6px} }
+
+  @media (max-width:760px){
+    .cluster{grid-template-columns:1fr 1fr;padding:22px 18px 16px}
+    .tacho{grid-column:1/-1;grid-row:1;justify-self:center;width:min(100%,260px)}
+    .mid{grid-column:1/-1;grid-row:2}
+    .odo{grid-column:1/-1;grid-row:3;justify-self:center;text-align:center}
+    .odo-digits{justify-content:center}
+    .docs.two{grid-template-columns:minmax(0,1fr)}
+    .grid2{grid-template-columns:1fr}
+    .stamp{font-size:19px}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <svg id="clock" viewBox="0 0 100 100" width="54" height="54" aria-hidden="true"></svg>
-      <h1>Maurus' <span>Test Data</span> Generator</h1>
+  <div class="top">
+    <div>
+      <h1>Maurus' Test Data Generator</h1>
+      <p class="tag" id="sub"></p>
     </div>
-    <select id="lang" aria-label="Language">
-      <option value="it">IT</option><option value="de">DE</option><option value="en">EN</option>
-    </select>
-  </header>
-  <p class="sub" id="sub"></p>
-
-  <div class="controls">
-    <label class="switch"><input type="checkbox" id="b2b"> <span id="t-b2b"></span></label>
-    <label><span id="t-region"></span>
-      <select id="region">
-        <option value="mix"></option><option value="de"></option><option value="fr"></option><option value="it"></option>
-      </select>
-    </label>
+    <div class="seg" id="lang" role="group" aria-label="Language">
+      <button data-l="en">EN</button><button data-l="de">DE</button><button data-l="it">IT</button>
+    </div>
   </div>
 
-  <button class="gen" id="gen"></button>
+  <section class="cluster" aria-label="Generator">
+    <div class="tacho">
+      <svg id="tacho" viewBox="0 10 240 232" role="img" aria-label="Duplicates: 0"></svg>
+    </div>
+    <div class="mid">
+      <button class="start" id="gen"></button>
+      <div class="lamps">
+        <div class="lamp off"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="17" height="17" rx="2"/><rect x="13" y="13" width="17" height="17" rx="2" fill="#1d2125"/></svg><span id="l-dup"></span></div>
+        <div class="lamp on"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="17" r="13"/><path d="M10.5 17.5l4.5 4.5 8.5-9.5"/></svg><span id="l-ok"></span></div>
+      </div>
+    </div>
+    <div class="odo">
+      <div class="odo-digits" id="odo" aria-live="polite"></div>
+      <div class="odo-label" id="odo-label"></div>
+    </div>
+    <p class="caption" id="joke"></p>
+  </section>
 
-  <div id="out"></div>
+  <div class="controls">
+    <label class="rocker"><input type="checkbox" id="b2b"><span class="trk"></span><span id="t-b2b"></span></label>
+    <div class="gear"><span id="t-region"></span>
+      <div class="seg" id="region" role="group">
+        <button data-r="mix"></button><button data-r="de">DE</button><button data-r="fr">FR</button><button data-r="it">IT</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="out" class="docs"></div>
 
   <footer>
-    <div class="joke" id="joke"></div>
-    <div id="stats"></div>
-    <div class="sign"><span id="signed"></span> · <button class="linkbtn" id="reopen" title="✉">✉</button></div>
+    <span class="sign"><span id="signed"></span></span>
+    <button class="linkbtn" id="reopen" aria-label="Message">✉</button>
   </footer>
 </div>
 
 <div id="intro" class="overlay" hidden>
-  <div class="gift">
-    <div class="ribbon">🎁</div>
+  <div class="keytag" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <h2 id="intro-title"></h2>
     <p id="intro-body"></p>
     <p class="by" id="intro-by"></p>
-    <button class="gen" id="enter"></button>
+    <button class="go" id="enter"></button>
   </div>
 </div>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
 <canvas id="confetti"></canvas>
 
 <script src="config.js"></script>
@@ -245,82 +359,152 @@ function generate(regionSel, withB2B){
 }
 // </core>
 
-// ===================== Testi (IT / DE / EN) =====================
+// ===================== Testi (EN / DE / IT) =====================
 const T = {
-  it:{ sub:"Dati di test svizzeri, senza duplicati. Un clic, tutto da incollare.",
-       gen:"Genera nuovi dati", b2b:"Aggiungi dati B2B", region:"Regione",
-       mix:"Mista (DE/FR/IT)", de:"Svizzera tedesca", fr:"Svizzera francese", it:"Ticino",
-       person:"Persona", company:"Azienda", copyAll:"Copia tutto", copy:"Copia", copied:"✓",
-       first:"Nome", last:"Cognome", dob:"Data di nascita", email:"Email", mobile:"Cellulare", phone:"Telefono fisso",
-       street:"Via e numero", zip:"CAP", city:"Città",
-       cname:"Nome azienda", cstreet:"Via e numero", czip:"CAP", ccity:"Città", employees:"N. dipendenti", vat:"Partita IVA (UID)", cemail:"Email aziendale",
-       joke:"Duplicati creati: 0 · Record precedente: 16 🏆",
-       introTitle:"Per Maurus", enter:"Entra",
-       introBody:"Dopo i 16 duplicati della demo ti serviva uno strumento tutto tuo. Eccolo: dati di test svizzeri, unici a ogni clic, pronti da incollare. Buon testing!",
-       signed:(a)=>"Fatto con ❤️ da "+a, m1:"Primo record! E zero duplicati. 🎉",
-       mN:(n)=>n+" record generati e nemmeno un duplicato! 🏆",
-       stats:(n)=>"Record generati da questo browser: "+n },
-  de:{ sub:"Schweizer Testdaten, garantiert ohne Duplikate. Ein Klick, alles zum Einfügen.",
-       gen:"Neue Daten generieren", b2b:"B2B-Daten hinzufügen", region:"Region",
-       mix:"Gemischt (DE/FR/IT)", de:"Deutschschweiz", fr:"Romandie", it:"Tessin",
-       person:"Person", company:"Firma", copyAll:"Alles kopieren", copy:"Kopieren", copied:"✓",
+  en:{ sub:"Swiss test data, unique on every click.",
+       gen:"Generate", b2b:"Add B2B data", region:"Region",
+       mix:"Mix", names:{mix:"Mixed (DE/FR/IT)", de:"German-speaking Switzerland", fr:"French-speaking Switzerland", it:"Ticino"},
+       cardPerson:"Test card", cardCompany:"Company extract", fiction:"Fictional data", stamp:"Fictitious",
+       copyAll:"Copy all", copy:"Copy",
+       first:"First name", last:"Last name", dob:"Date of birth", email:"Email", mobile:"Mobile", phone:"Landline",
+       street:"Street and no.", zip:"Postal code", city:"City",
+       cname:"Company name", cstreet:"Street and no.", czip:"Postal code", ccity:"City", employees:"Employees", vat:"VAT no. (UID)", cemail:"Company email",
+       odo:"Records generated", tacho:"Duplicates", lampDup:"Duplicate", lampOk:"All clear",
+       joke:"Duplicates created: 0. Previous record: 16.",
+       introTitle:"For Maurus", enter:"Turn the key",
+       introBody:"After the 16 duplicates in that demo, you deserved a tool of your very own. Here it is: Swiss test data, unique on every click, ready to paste. Happy testing!",
+       signed:a=>"Made with ❤️ by "+a, m1:"First record, and zero duplicates.",
+       mN:n=>n+" records generated and not a single duplicate!" },
+  de:{ sub:"Schweizer Testdaten, bei jedem Klick einzigartig.",
+       gen:"Generieren", b2b:"B2B-Daten hinzufügen", region:"Region",
+       mix:"Mix", names:{mix:"Gemischt (DE/FR/IT)", de:"Deutschschweiz", fr:"Romandie", it:"Tessin"},
+       cardPerson:"Testkarte", cardCompany:"Firmenauszug", fiction:"Fiktive Daten", stamp:"Fiktiv",
+       copyAll:"Alles kopieren", copy:"Kopieren",
        first:"Vorname", last:"Nachname", dob:"Geburtsdatum", email:"E-Mail", mobile:"Mobile", phone:"Festnetz",
        street:"Strasse und Nr.", zip:"PLZ", city:"Ort",
        cname:"Firmenname", cstreet:"Strasse und Nr.", czip:"PLZ", ccity:"Ort", employees:"Mitarbeitende", vat:"MWST-Nr. (UID)", cemail:"Firmen-E-Mail",
-       joke:"Erstellte Duplikate: 0 · Bisheriger Rekord: 16 🏆",
-       introTitle:"Für Maurus", enter:"Los geht's",
+       odo:"Generierte Datensätze", tacho:"Duplikate", lampDup:"Duplikat", lampOk:"Alles in Ordnung",
+       joke:"Erstellte Duplikate: 0. Bisheriger Rekord: 16.",
+       introTitle:"Für Maurus", enter:"Zündschlüssel drehen",
        introBody:"Nach den 16 Duplikaten in der Demo brauchte es ein Werkzeug nur für dich. Hier ist es: Schweizer Testdaten, bei jedem Klick einzigartig, bereit zum Einfügen. Viel Spass beim Testen!",
-       signed:(a)=>"Mit ❤️ gemacht von "+a, m1:"Erster Datensatz! Und null Duplikate. 🎉",
-       mN:(n)=>n+" Datensätze und kein einziges Duplikat! 🏆",
-       stats:(n)=>"In diesem Browser generierte Datensätze: "+n },
-  en:{ sub:"Swiss test data, duplicate-free. One click, ready to paste.",
-       gen:"Generate new data", b2b:"Add B2B data", region:"Region",
-       mix:"Mixed (DE/FR/IT)", de:"German-speaking", fr:"French-speaking", it:"Ticino",
-       person:"Person", company:"Company", copyAll:"Copy all", copy:"Copy", copied:"✓",
-       first:"First name", last:"Last name", dob:"Date of birth", email:"Email", mobile:"Mobile", phone:"Landline",
-       street:"Street & no.", zip:"Postal code", city:"City",
-       cname:"Company name", cstreet:"Street & no.", czip:"Postal code", ccity:"City", employees:"Employees", vat:"VAT no. (UID)", cemail:"Company email",
-       joke:"Duplicates created: 0 · Previous record: 16 🏆",
-       introTitle:"For Maurus", enter:"Enter",
-       introBody:"After the 16 duplicates in that demo, you deserved a tool of your very own. Here it is: Swiss test data, unique on every click, ready to paste. Happy testing!",
-       signed:(a)=>"Made with ❤️ by "+a, m1:"First record! And zero duplicates. 🎉",
-       mN:(n)=>n+" records generated and not a single duplicate! 🏆",
-       stats:(n)=>"Records generated in this browser: "+n }
+       signed:a=>"Mit ❤️ gemacht von "+a, m1:"Erster Datensatz, und null Duplikate.",
+       mN:n=>n+" Datensätze und kein einziges Duplikat!" },
+  it:{ sub:"Dati di test svizzeri, unici a ogni clic.",
+       gen:"Genera", b2b:"Aggiungi dati B2B", region:"Regione",
+       mix:"Mix", names:{mix:"Mista (DE/FR/IT)", de:"Svizzera tedesca", fr:"Svizzera francese", it:"Ticino"},
+       cardPerson:"Tessera di test", cardCompany:"Estratto azienda", fiction:"Dati fittizi", stamp:"Fittizio",
+       copyAll:"Copia tutto", copy:"Copia",
+       first:"Nome", last:"Cognome", dob:"Data di nascita", email:"Email", mobile:"Cellulare", phone:"Telefono fisso",
+       street:"Via e numero", zip:"CAP", city:"Città",
+       cname:"Nome azienda", cstreet:"Via e numero", czip:"CAP", ccity:"Città", employees:"N. dipendenti", vat:"Partita IVA (UID)", cemail:"Email aziendale",
+       odo:"Record generati", tacho:"Duplicati", lampDup:"Duplicato", lampOk:"Tutto ok",
+       joke:"Duplicati creati: 0. Record precedente: 16.",
+       introTitle:"Per Maurus", enter:"Gira la chiave",
+       introBody:"Dopo i 16 duplicati della demo ti serviva uno strumento tutto tuo. Eccolo: dati di test svizzeri, unici a ogni clic, pronti da incollare. Buon testing!",
+       signed:a=>"Fatto con ❤️ da "+a, m1:"Primo record, e zero duplicati.",
+       mN:n=>n+" record generati e nemmeno un duplicato!" }
 };
 
-// ===================== UI =====================
+// ===================== Stato =====================
 const $ = id => document.getElementById(id);
-let lang = (localStorage.getItem("mtdg.lang") || (navigator.language||"it").slice(0,2));
+const author = (window.CONFIG && window.CONFIG.author) || "Lorenzo";
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let lang = localStorage.getItem("mtdg.lang") || "en";
 if (!T[lang]) lang = "en";
+let region = "mix";
 let current = null;
-const author = (window.CONFIG && window.CONFIG.author) || "il tuo dev di fiducia";
 let count = +(localStorage.getItem("mtdg.count")||0);
 
-function applyTexts(){
-  const t = T[lang];
-  document.documentElement.lang = lang;
-  $("lang").value = lang;
-  $("sub").textContent = t.sub;
-  $("gen").textContent = t.gen;
-  $("t-b2b").textContent = t.b2b;
-  $("t-region").textContent = t.region;
-  const o = $("region").options;
-  o[0].textContent=t.mix; o[1].textContent=t.de; o[2].textContent=t.fr; o[3].textContent=t.it;
-  $("joke").textContent = t.joke;
-  $("stats").textContent = t.stats(count);
-  $("intro-title").textContent = t.introTitle;
-  $("intro-body").textContent = t.introBody;
-  $("intro-by").textContent = "— " + author;
-  $("enter").textContent = t.enter;
-  $("signed").textContent = t.signed(author);
-  if (current) render();
+const ICON_COPY  = '<svg class="i-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3.5V9A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>';
+const ICON_CHECK = '<svg class="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+// ===================== Contagiri (zona rossa da 16, lancetta a 0) =====================
+const MAXV = 20, A0 = -135, A1 = 135, CX = 120, CY = 125;
+const ang = v => A0 + (A1-A0)*v/MAXV;
+const pt = (a,r) => [CX + r*Math.sin(a*Math.PI/180), CY - r*Math.cos(a*Math.PI/180)];
+(function buildTacho(){
+  const NS="http://www.w3.org/2000/svg", svg=$("tacho"); let h="";
+  h += '<circle cx="120" cy="125" r="108" fill="#0c0e10" stroke="#2c3238" stroke-width="3"/>';
+  for (let v=0; v<=MAXV; v++){
+    const major = v%2===0, red = v>=16;
+    const [x1,y1]=pt(ang(v), major?84:90), [x2,y2]=pt(ang(v),98);
+    h += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(red?"#ff5a49":"#f3e3bd")+'" stroke-width="'+(major?2.6:1.2)+'"/>';
+    if (major){ const [tx,ty]=pt(ang(v),68); h += '<text class="t-num'+(red?" t-red":"")+'" x="'+tx.toFixed(1)+'" y="'+(ty+4.5).toFixed(1)+'" text-anchor="middle">'+v+'</text>'; }
+  }
+  const [rx1,ry1]=pt(ang(16),104), [rx2,ry2]=pt(ang(20),104);
+  h += '<path d="M'+rx1.toFixed(1)+' '+ry1.toFixed(1)+' A104 104 0 0 1 '+rx2.toFixed(1)+' '+ry2.toFixed(1)+'" fill="none" stroke="#d9261c" stroke-width="5"/>';
+  h += '<text class="t-zero" id="t-zero" x="120" y="168" text-anchor="middle">0</text>';
+  h += '<text class="t-cap" id="t-cap" x="120" y="186" text-anchor="middle"></text>';
+  h += '<g id="needle"><polygon points="118.6,134 121.4,134 120.7,44 119.3,44" fill="#ff4b2b"/></g>';
+  h += '<circle cx="120" cy="125" r="9" fill="#2c3238" stroke="#0c0e10" stroke-width="2"/><circle cx="120" cy="125" r="3.2" fill="#ff4b2b"/>';
+  svg.innerHTML = h;
+})();
+let sweepTimer;
+function sweep(){
+  const n = $("needle");
+  if (reduce) return;
+  clearTimeout(sweepTimer);
+  n.style.transition = "transform .55s cubic-bezier(.3,.1,.2,1)";
+  n.style.transform = "rotate("+A1+"deg)";
+  sweepTimer = setTimeout(()=>{
+    n.style.transition = "transform .9s cubic-bezier(.4,0,.2,1)";
+    n.style.transform = "rotate("+A0+"deg)";
+  }, 650);
 }
 
-function copyText(text, btn, field){
-  const done = () => {
-    const old = btn.textContent; btn.textContent = T[lang].copied; btn.classList.add("done");
-    setTimeout(()=>{ btn.textContent = btn.dataset.label; btn.classList.remove("done"); }, 900);
-  };
+// ===================== Contachilometri =====================
+const ODO_N = 6;
+(function buildOdo(){
+  const o = $("odo");
+  for (let i=0;i<ODO_N;i++){
+    const c = document.createElement("div"); c.className="odo-cell";
+    const s = document.createElement("div"); s.className="odo-strip";
+    s.innerHTML = Array.from({length:10},(_,d)=>"<span>"+d+"</span>").join("");
+    c.appendChild(s); o.appendChild(c);
+  }
+})();
+function setOdo(n, animate){
+  const str = String(Math.min(n, 10**ODO_N-1)).padStart(ODO_N,"0");
+  [...$("odo").children].forEach((c,i)=>{
+    const strip = c.firstChild;
+    if (!animate) strip.style.transition = "none";
+    strip.style.transform = "translateY("+(-(+str[i])*1.15)+"em)";
+    c.classList.toggle("lead", str.slice(0,i+1).replace(/0/g,"")==="" && i<ODO_N-1);
+    if (!animate) { strip.offsetHeight; strip.style.transition = ""; }
+  });
+}
+
+// ===================== Documenti =====================
+function guilloche(){
+  const W=400,H=300; let d="";
+  for (let k=0;k<17;k++){
+    let p="M0 "+H/2; const ph=k*0.41, a=34+k*4.5, b=30-k*1.4;
+    for (let x=0;x<=W;x+=5){
+      const y=H/2 + a*Math.sin(x*0.024+ph) + b*Math.sin(x*0.061-ph*1.7);
+      p+=" L"+x+" "+y.toFixed(1);
+    }
+    d+='<path d="'+p+'"/>';
+  }
+  return '<svg class="guil" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+d+'</svg>';
+}
+function barcode(text){
+  const ds = text.replace(/\D/g,""); let x=0, bars="";
+  for (const ch of ds){
+    const d=+ch, w=1+(d%3), g=1+((d*7)%3);
+    bars += '<rect x="'+x+'" y="0" width="'+w+'" height="34"/>'; x += w+g;
+  }
+  return '<svg class="bars" viewBox="0 0 '+x+' 34" width="'+Math.min(x*2,170)+'" height="34" preserveAspectRatio="none" fill="#1c2a2e" aria-hidden="true">'+bars+'</svg>';
+}
+function mrz(p){
+  const up = s => slug(s).toUpperCase().replace(/-/g,"<");
+  const yymmdd = p.dob.slice(8,10)+p.dob.slice(3,5)+p.dob.slice(0,2);
+  const l1 = ("TEST<CHE"+up(p.last)+"<<"+up(p.first)).padEnd(38,"<").slice(0,38);
+  const l2 = (yymmdd+"<"+p.mobile.slice(1)+"<<"+p.zip).padEnd(38,"<").slice(0,38);
+  return l1+"\n"+l2;
+}
+
+function copyText(text, el){
+  const done = () => { el.classList.add("done"); setTimeout(()=>el.classList.remove("done"), 900); };
   const fallback = () => {
     const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
     ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove(); done();
@@ -328,103 +512,98 @@ function copyText(text, btn, field){
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
   else fallback();
 }
-
-function card(title, rows){
-  const t = T[lang];
-  const el = document.createElement("div"); el.className = "card";
-  const h = document.createElement("h2");
-  h.innerHTML = "<span></span>"; h.firstChild.textContent = title;
-  const all = document.createElement("button"); all.className="linkbtn"; all.textContent = t.copyAll; all.dataset.label = t.copyAll;
-  all.onclick = () => copyText(rows.map(r=>t[r[0]]+": "+r[1]).join("\n"), all, "all");
-  h.appendChild(all); el.appendChild(h);
-  rows.forEach(([key,val])=>{
-    const row = document.createElement("div"); row.className="row";
-    const l = document.createElement("div"); l.className="lbl"; l.textContent = t[key];
-    const v = document.createElement("div"); v.className="val"; v.textContent = val;
-    const b = document.createElement("button"); b.className="cp"; b.textContent = "⧉"; b.dataset.label="⧉"; b.title = t.copy;
-    b.onclick = () => copyText(val, b, key);
-    v.onclick = () => b.click();
-    row.append(l,v,b); el.appendChild(row);
-  });
-  return el;
+function field(key, val, cls){
+  const t = T[lang], b = document.createElement("button");
+  b.type="button"; b.className = "f"+(cls?" "+cls:"");
+  b.innerHTML = '<span class="fl"></span><span class="fv"></span><span class="ci">'+ICON_COPY+ICON_CHECK+'</span>';
+  b.children[0].textContent = t[key]; b.children[1].textContent = val;
+  b.setAttribute("aria-label", t.copy+": "+t[key]+", "+val);
+  b.onclick = () => copyText(val, b);
+  return b;
+}
+function docHead(title, rows){
+  const t = T[lang], h = document.createElement("div"); h.className="dh";
+  h.innerHTML = "<span><b></b><small></small></span>";
+  h.querySelector("b").textContent = title; h.querySelector("small").textContent = t.fiction;
+  const all = document.createElement("button"); all.className="linkbtn"; all.type="button"; all.textContent = t.copyAll;
+  all.onclick = () => { copyText(rows.map(r=>t[r[0]]+": "+r[1]).join("\n"), all); all.textContent = "✓"; setTimeout(()=>all.textContent=t.copyAll, 900); };
+  h.appendChild(all); return h;
 }
 
 function render(){
-  const out = $("out"); out.innerHTML = "";
-  const p = current.person, c = current.company, t = T[lang];
-  out.appendChild(card(t.person, [
-    ["first",p.first],["last",p.last],["dob",p.dob],["email",p.email],["mobile",p.mobile],["phone",p.phone],
-    ["street",p.street],["zip",p.zip],["city",p.city]
-  ]));
-  if (c) out.appendChild(card(t.company, [
-    ["cname",c.name],["cstreet",c.street],["czip",c.zip],["ccity",c.city],
-    ["employees",c.employees],["vat",c.vat],["cemail",c.email]
-  ]));
+  const out = $("out"), t = T[lang], p = current.person, c = current.company;
+  out.innerHTML = ""; out.classList.toggle("two", !!c);
+
+  const personRows = [["first",p.first],["last",p.last],["dob",p.dob],["email",p.email],["mobile",p.mobile],["phone",p.phone],["street",p.street],["zip",p.zip],["city",p.city]];
+  const id = document.createElement("article"); id.className="doc";
+  id.insertAdjacentHTML("afterbegin", guilloche());
+  id.appendChild(docHead(t.cardPerson, personRows));
+  const main = document.createElement("div"); main.className="id-main";
+  const photo = document.createElement("div"); photo.className="photo"; photo.setAttribute("aria-hidden","true");
+  photo.textContent = (p.first[0]+p.last[0]).toUpperCase();
+  const names = document.createElement("div");
+  names.append(field("first",p.first,"big"), field("last",p.last,"big"));
+  main.append(photo, names); id.appendChild(main);
+  const g = document.createElement("div"); g.className="grid2";
+  g.append(field("dob",p.dob), field("email",p.email,"wide"), field("mobile",p.mobile), field("phone",p.phone),
+           field("street",p.street,"wide"), field("zip",p.zip), field("city",p.city));
+  id.appendChild(g);
+  const m = document.createElement("div"); m.className="mrz"; m.setAttribute("aria-hidden","true"); m.style.whiteSpace="pre"; m.textContent = mrz(p);
+  id.appendChild(m);
+  out.appendChild(id);
+
+  if (c){
+    const companyRows = [["cname",c.name],["cstreet",c.street],["czip",c.zip],["ccity",c.city],["employees",c.employees],["vat",c.vat],["cemail",c.email]];
+    const d = document.createElement("article"); d.className="doc";
+    d.insertAdjacentHTML("afterbegin", guilloche());
+    d.appendChild(docHead(t.cardCompany, companyRows));
+    const st = document.createElement("div"); st.className="stamp"; st.textContent = t.stamp; st.setAttribute("aria-hidden","true");
+    d.appendChild(st);
+    const g2 = document.createElement("div"); g2.className="grid2";
+    g2.append(field("cname",c.name,"wide big"), field("cstreet",c.street,"wide"), field("czip",c.zip), field("ccity",c.city),
+              field("employees",c.employees), field("vat",c.vat), field("cemail",c.email,"wide"));
+    d.appendChild(g2);
+    d.insertAdjacentHTML("beforeend", barcode(c.vat));
+    out.appendChild(d);
+  }
 }
 
-function run(fromUser){
-  current = generate($("region").value, $("b2b").checked);
-  remember();
-  render();
-  if (fromUser !== true) return;
-  count++; try{ localStorage.setItem("mtdg.count", count); }catch(e){}
-  $("stats").textContent = T[lang].stats(count);
-  if (count === 1) { confetti(); showToast(T[lang].m1); }
-  else if ([100,500,1000].includes(count)) { confetti(); showToast(T[lang].mN(count)); }
+// ===================== Testi, dedica, toast, coriandoli =====================
+function applyTexts(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $("sub").textContent = t.sub;
+  $("gen").textContent = t.gen;
+  $("t-b2b").textContent = t.b2b;
+  $("t-region").textContent = t.region;
+  document.querySelectorAll("#region button").forEach(b=>{
+    const r = b.dataset.r; b.title = t.names[r]; b.setAttribute("aria-label", t.names[r]);
+    b.setAttribute("aria-pressed", String(r===region)); if (r==="mix") b.textContent = t.mix;
+  });
+  document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.l===lang)));
+  $("l-dup").textContent = t.lampDup; $("l-ok").textContent = t.lampOk;
+  $("odo-label").textContent = t.odo; $("t-cap").textContent = t.tacho;
+  $("tacho").setAttribute("aria-label", t.tacho+": 0");
+  $("joke").textContent = t.joke;
+  $("intro-title").textContent = t.introTitle; $("intro-body").textContent = t.introBody;
+  $("intro-by").textContent = "— "+author; $("enter").textContent = t.enter;
+  $("signed").textContent = t.signed(author);
+  if (current) render();
 }
-
-$("gen").onclick = () => run(true);
-$("b2b").onchange = () => run(true);
-$("region").onchange = () => run(true);
-$("lang").onchange = e => { lang = e.target.value; try{localStorage.setItem("mtdg.lang",lang);}catch(_){} applyTexts(); };
-
-// ===================== Orologio delle ferrovie svizzere =====================
-(function(){
-  const svg = $("clock"), NS = "http://www.w3.org/2000/svg";
-  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
-  mk("circle",{cx:50,cy:50,r:48,fill:"#fff",stroke:"#111","stroke-width":2});
-  for (let i=0;i<60;i++){
-    const big = i%5===0, a = i*6*Math.PI/180, r1 = big?38:43, r2 = 46;
-    mk("line",{x1:50+Math.sin(a)*r1,y1:50-Math.cos(a)*r1,x2:50+Math.sin(a)*r2,y2:50-Math.cos(a)*r2,stroke:"#111","stroke-width":big?3:1,"stroke-linecap":"butt"});
-  }
-  const hh = mk("line",{x1:50,y1:58,x2:50,y2:26,stroke:"#111","stroke-width":5});
-  const mh = mk("line",{x1:50,y1:60,x2:50,y2:12,stroke:"#111","stroke-width":3.5});
-  const sh = mk("g",{});
-  const sl = document.createElementNS(NS,"line"); sl.setAttribute("x1",50); sl.setAttribute("y1",62); sl.setAttribute("x2",50); sl.setAttribute("y2",20); sl.setAttribute("stroke","#d52b1e"); sl.setAttribute("stroke-width",1.5); sh.appendChild(sl);
-  const sc = document.createElementNS(NS,"circle"); sc.setAttribute("cx",50); sc.setAttribute("cy",16); sc.setAttribute("r",5); sc.setAttribute("fill","#d52b1e"); sh.appendChild(sc);
-  mk("circle",{cx:50,cy:50,r:2.5,fill:"#d52b1e"});
-  svg.appendChild(sh);
-  function tick(){
-    const d = new Date(), s = d.getSeconds() + d.getMilliseconds()/1000;
-    // la lancetta dei secondi fa il giro in ~58,5 s e poi aspetta il minuto successivo
-    const sa = Math.min(s*60/58.5, 60)*6;
-    const m = d.getMinutes() + s/60, h = (d.getHours()%12) + m/60;
-    hh.setAttribute("transform","rotate("+(h*30)+" 50 50)");
-    mh.setAttribute("transform","rotate("+(m*6)+" 50 50)");
-    sh.setAttribute("transform","rotate("+sa+" 50 50)");
-    requestAnimationFrame(tick);
-  }
-  tick();
-})();
-
-// ===================== Dedica, toast, coriandoli =====================
-function openIntro(){ $("intro").hidden = false; }
-function closeIntro(){ $("intro").hidden = true; try{localStorage.setItem("mtdg.seen","1");}catch(e){} }
-$("enter").onclick = closeIntro;
-$("reopen").onclick = openIntro;
-$("intro").addEventListener("click", e => { if (e.target === $("intro")) closeIntro(); });
+function openIntro(){ $("intro").hidden = false; $("enter").focus(); }
+function closeIntro(){ $("intro").hidden = true; try{localStorage.setItem("mtdg.seen","1");}catch(e){} sweep(); }
 let toastTimer;
 function showToast(msg){
   const t = $("toast"); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500);
 }
 function confetti(){
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reduce) return;
   const cv = $("confetti"), ctx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#d52b1e","#ffffff","#f4c20d","#1a7f45","#2b6fd5"];
+  const cols = ["#ff4b2b","#f3e3bd","#f2a93b","#47d37c","#e4e8df"];
   const ps = Array.from({length:140},()=>({
-    x: cv.width/2, y: cv.height*0.55, vx:(Math.random()-.5)*14, vy:-Math.random()*14-4,
+    x: cv.width/2, y: cv.height*0.45, vx:(Math.random()-.5)*14, vy:-Math.random()*14-4,
     s: 5+Math.random()*6, r: Math.random()*6, vr:(Math.random()-.5)*.4, c: cols[R(cols.length)]
   }));
   let f = 0;
@@ -436,9 +615,33 @@ function confetti(){
   })();
 }
 
+// ===================== Azioni =====================
+function run(fromUser){
+  current = generate(region, $("b2b").checked);
+  remember();
+  render();
+  if (fromUser !== true) return;
+  sweep();
+  count++; try{ localStorage.setItem("mtdg.count", count); }catch(e){}
+  setOdo(count, true);
+  if (count === 1) { confetti(); showToast(T[lang].m1); }
+  else if ([100,500,1000].includes(count)) { confetti(); showToast(T[lang].mN(count)); }
+}
+$("gen").onclick = () => run(true);
+$("b2b").onchange = () => run(true);
+document.querySelectorAll("#region button").forEach(b => b.onclick = () => { region = b.dataset.r; applyTexts(); run(true); });
+document.querySelectorAll("#lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; try{localStorage.setItem("mtdg.lang",lang);}catch(_){} applyTexts(); });
+$("enter").onclick = closeIntro;
+$("reopen").onclick = openIntro;
+$("intro").addEventListener("click", e => { if (e.target === $("intro")) closeIntro(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("intro").hidden) closeIntro(); });
+document.querySelector(".keytag").insertAdjacentHTML("afterbegin", guilloche());
+
+setOdo(count, false);
 applyTexts();
 run();
 if (!localStorage.getItem("mtdg.seen") || /[?&]intro\b/.test(location.search)) openIntro();
+else setTimeout(sweep, 350);
 </script>
 </body>
 </html>

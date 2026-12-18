@@ -4,7 +4,8 @@ Generatore di dati di test svizzeri (persone e aziende) per Salesforce: un clic,
 
 - Nomi con umlaut, città/CAP/prefissi coerenti, telefoni `+41…`, UID `CHE-123.456.789` con cifra di controllo valida.
 - Nessun server: i dati sono generati nel browser e non vengono salvati né inviati da nessuna parte.
-- Interfaccia in italiano, tedesco e inglese.
+- Interfaccia in inglese (predefinito), tedesco e italiano.
+- Caratteri (Barlow, IBM Plex Mono, licenza OFL) inclusi nella cartella `fonts/`: la pagina non carica nulla da siti esterni.
 
 ## Modificare
 - Nome in firma/dedica: `config.js` (`author`).
